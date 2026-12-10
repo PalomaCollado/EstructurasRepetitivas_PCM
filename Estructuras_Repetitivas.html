@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estructuras Repetitivas en Python — Paloma Collado Mora</title>
+    <style>
+        :root {
+            --bg-main: #0f111a;
+            --bg-card: #1a1d2e;
+            --bg-code: #090b10;
+            --bg-sidebar: #141726;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --accent-primary: #8b5cf6;
+            --accent-secondary: #06b6d4;
+            --accent-emerald: #10b981;
+            --accent-amber: #f59e0b;
+            --border-color: rgba(139, 92, 246, 0.25);
+            --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            --font-mono: 'Fira Code', 'Cascadia Code', Consolas, Monaco, 'Courier New', monospace;
+        }
+
+        body.light-mode {
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-code: #1e293b;
+            --bg-sidebar: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --accent-primary: #7c3aed;
+            --accent-secondary: #0284c7;
+            --accent-emerald: #059669;
+            --accent-amber: #d97706;
+            --border-color: rgba(124, 58, 237, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 280px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            overflow-y: auto;
+            padding: 1.5rem 1rem;
+            z-index: 100;
+            transition: transform 0.3s ease, background-color 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .sidebar-sub {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            margin-top: 0.2rem;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.45rem 0.75rem;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: rgba(139, 92, 246, 0.15);
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        .nav-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            background-color: rgba(139, 92, 246, 0.2);
+            color: var(--accent-primary);
+            font-size: 0.75rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* Main Content */
+        .main-wrapper {
+            margin-left: 280px;
+            flex: 1;
+            max-width: calc(100% - 280px);
+            padding: 2rem 3rem 4rem;
+        }
+
+        /* Hero Banner */
+        .hero {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.18), rgba(6, 182, 212, 0.14));
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2.25rem 2.5rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.25) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .student-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 0.4rem 1rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .student-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent-emerald);
+        }
+
+        .hero h1 {
+            font-size: 2.3rem;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            background: linear-gradient(to right, #a78bfa, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        body.light-mode .hero h1 {
+            background: linear-gradient(to right, #6d28d9, #0284c7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            max-width: 720px;
+        }
+
+        /* Controls Bar */
+        .controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 1rem 1.25rem;
+            border-radius: 14px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 220px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.65rem 1rem 0.65rem 2.4rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent-primary);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.85rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.55rem 0.95rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn:hover {
+            border-color: var(--accent-primary);
+            transform: translateY(-1px);
+        }
+
+        .btn.active {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: #fff;
+            border-color: transparent;
+        }
+
+        /* Progress Tracker */
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .progress-bar-bg {
+            width: 110px;
+            height: 8px;
+            background-color: var(--bg-main);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-emerald), var(--accent-secondary));
+            transition: width 0.3s ease;
+        }
+
+        /* Exercise Cards */
+        .exercises-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.75rem;
+        }
+
+        .exercise-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 1.75rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            scroll-margin-top: 1.5rem;
+        }
+
+        .exercise-card:hover {
+            border-color: rgba(139, 92, 246, 0.5);
+        }
+
+        .exercise-card.completed {
+            border-left: 5px solid var(--accent-emerald);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-title-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .ex-badge {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: #fff;
+            font-weight: 800;
+            font-size: 0.85rem;
+            padding: 0.35rem 0.85rem;
+            border-radius: 10px;
+        }
+
+        .ex-tag {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            background-color: rgba(6, 182, 212, 0.15);
+            color: var(--accent-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .check-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .exercise-card.completed .check-btn {
+            background-color: rgba(16, 185, 129, 0.15);
+            border-color: var(--accent-emerald);
+            color: var(--accent-emerald);
+        }
+
+        .enunciado {
+            background-color: rgba(139, 92, 246, 0.07);
+            border-left: 3px solid var(--accent-primary);
+            padding: 0.9rem 1.15rem;
+            border-radius: 0 10px 10px 0;
+            margin-bottom: 1.25rem;
+            font-size: 0.95rem;
+        }
+
+        .enunciado strong {
+            color: var(--accent-primary);
+            display: block;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.2rem;
+        }
+
+        /* Code Window */
+        .code-window {
+            background-color: var(--bg-code);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 1.15rem;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.55rem 1rem;
+            background-color: rgba(255, 255, 255, 0.04);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .window-dots {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .dot.red { background-color: #ef4444; }
+        .dot.yellow { background-color: #f59e0b; }
+        .dot.green { background-color: #10b981; }
+
+        .file-label {
+            color: #94a3b8;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            margin-left: 0.5rem;
+        }
+
+        .copy-btn {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
+            border: none;
+            padding: 0.3rem 0.7rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .copy-btn:hover {
+            background-color: var(--accent-primary);
+            color: #fff;
+        }
+
+        pre {
+            padding: 1.15rem 1.25rem;
+            overflow-x: auto;
+            font-family: var(--font-mono);
+            font-size: 0.88rem;
+            line-height: 1.55;
+            color: #f8fafc;
+        }
+
+        /* Syntax Highlighting */
+        .kw { color: #c084fc; font-weight: 600; }
+        .fn { color: #38bdf8; }
+        .str { color: #34d399; }
+        .num { color: #fbbf24; }
+        .op { color: #f472b6; }
+
+        /* Important Annotation Box */
+        .nota-box {
+            background: linear-gradient(to right, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.03));
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            border-left: 4px solid var(--accent-amber);
+            border-radius: 10px;
+            padding: 0.9rem 1.1rem;
+            font-size: 0.9rem;
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-start;
+        }
+
+        .nota-icon {
+            font-size: 1.15rem;
+            line-height: 1.3;
+        }
+
+        .nota-content strong {
+            color: var(--accent-amber);
+            font-weight: 700;
+        }
+
+        /* Mobile Menu Toggle */
+        .mobile-toggle {
+            display: none;
+            position: fixed;
+            bottom: 1.25rem;
+            right: 1.25rem;
+            z-index: 200;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: #fff;
+            border: none;
+            padding: 0.8rem 1.1rem;
+            border-radius: 999px;
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+        }
+
+        @media (max-width: 960px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-wrapper {
+                margin-left: 0;
+                max-width: 100%;
+                padding: 1.5rem 1.25rem 5rem;
+            }
+            .mobile-toggle {
+                display: block;
+            }
+            .hero h1 {
+                font-size: 1.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="mobile-toggle" onclick="toggleSidebar()">☰ Índice (20)</button>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <span class="sidebar-badge">2.º Bachillerato B</span>
+            <div class="sidebar-title">Estructuras Repetitivas</div>
+            <div class="sidebar-sub">Paloma Collado Mora</div>
+        </div>
+        <ul class="nav-list" id="navList"></ul>
+    </aside>
+
+    <main class="main-wrapper">
+        <header class="hero">
+            <div class="hero-top">
+                <div class="student-pill">
+                    <span class="student-dot"></span>
+                    <span>Paloma Collado Mora · 2.º Bachillerato B</span>
+                </div>
+                <button class="btn" id="themeBtn" onclick="toggleTheme()">☀️ Modo Claro</button>
+            </div>
+            <h1>Estructuras Repetitivas en Python</h1>
+            <p>Colección interactiva de los 20 ejercicios resueltos paso a paso con bucles <strong>for</strong> y <strong>while</strong>, código limpio sin cabeceras y anotaciones técnicas clave para dominar la lógica de repetición.</p>
+        </header>
+
+        <section class="controls-bar">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="Buscar por palabra clave, bucle (for, while) o número..." oninput="filterExercises()">
+            </div>
+            <div class="filter-group">
+                <button class="btn active" data-filter="all" onclick="setFilter('all', this)">Todos (20)</button>
+                <button class="btn" data-filter="for" onclick="setFilter('for', this)">Bucle for</button>
+                <button class="btn" data-filter="while" onclick="setFilter('while', this)">Bucle while</button>
+                <button class="btn" data-filter="anidados" onclick="setFilter('anidados', this)">Anidados</button>
+            </div>
+            <div class="progress-container">
+                <span id="progressText">0/20 repasados</span>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progressBar"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="exercises-grid" id="exercisesContainer"></section>
+    </main>
+
+    <script>
+        const ejercicios = [
+            {
+                num: 1,
+                titulo: "Factorial de un número",
+                tipo: "for",
+                etiqueta: "Bucle for · Acumulador multiplicativo",
+                enunciado: "Crea una aplicación que pida un número y calcule su factorial (el producto de todos los enteros entre 1 y el propio número).",
+                codigo: `numero = int(input("Introduce un número: "))
+
+while numero < 0:
+    print("El número debe ser positivo.")
+    numero = int(input("Introduce un número: "))
+
+factorial = 1
+
+for i in range(1, numero + 1):
+    factorial = factorial * i
+
+print("El factorial es:", factorial)`,
+                nota: "El acumulador multiplicativo (factorial) debe inicializarse siempre en 1 y nunca en 0 (ya que multiplicar por cero anularía todo el producto). Además, range(1, numero + 1) asegura que se incluya el propio número y cumple la definición matemática 0! = 1."
+            },
+            {
+                num: 2,
+                titulo: "Adivinar un número (1 al 100)",
+                tipo: "while",
+                etiqueta: "Bucle while · Bandera booleana",
+                enunciado: "Crea una aplicación que genere un número aleatorio del 1 al 100 y permita adivinarlo en un máximo de 10 intentos, indicando si el número buscado es mayor o menor.",
+                codigo: `import random
+
+numero_secreto = random.randint(1, 100)
+intentos = 0
+acertado = False
+
+while intentos < 10 and acertado == False:
+
+    numero = int(input("Adivina el número: "))
+    intentos = intentos + 1
+
+    if numero == numero_secreto:
+        print("¡Has acertado!")
+        print("Número de intentos:", intentos)
+        acertado = True
+
+    elif numero < numero_secreto:
+        print("El número que buscas es mayor.")
+
+    else:
+        print("El número que buscas es menor.")
+
+    if acertado == False:
+        print("Intentos restantes:", 10 - intentos)
+
+if acertado == False:
+    print("Has agotado los intentos.")
+    print("El número era:", numero_secreto)`,
+                nota: "Combinar una condición compuesta en el while (intentos < 10 and acertado == False) evita usar sentencias break bruscas y permite detener el juego tanto por victoria como por agotamiento de turnos."
+            },
+            {
+                num: 3,
+                titulo: "Suma y media hasta terminar en 0",
+                tipo: "while",
+                etiqueta: "Bucle while · Módulo % 10",
+                enunciado: "Algoritmo que pida números hasta introducir uno terminado en cero, mostrando error si no acaba en cero y calculando al final la suma y la media.",
+                codigo: `suma = 0
+contador = 0
+
+while True:
+    num = int(input("Introduce un número (debe terminar en 0 para parar): "))
+
+    if num % 10 != 0:
+        print("Error: el número no termina en 0.")
+        suma += num
+        contador += 1
+    else:
+        print("¡Correcto! Número terminado en 0 detectado. Fin del programa.")
+        break
+
+if contador > 0:
+    media = suma / contador
+    print(f"Suma de los números anteriores: {suma}")
+    print(f"Media: {media:.2f}")
+else:
+    print("No introdujiste ningún número previo.")`,
+                nota: "Comprobar num % 10 != 0 detecta cualquier entero cuya última cifra no sea 0. La validación final if contador > 0 es imprescindible para prevenir un error ZeroDivisionError si el primer número introducido ya termina en cero."
+            },
+            {
+                num: 4,
+                titulo: "Clasificación respecto al cero",
+                tipo: "for",
+                etiqueta: "Bucle for · Contadores",
+                enunciado: "Pedir una cantidad de números e informar de cuántos son mayores que 0, menores que 0 e iguales a 0.",
+                codigo: `cantidad = int(input("¿Cuántos números vas a introducir?: "))
+
+mayores = 0
+menores = 0
+iguales = 0
+
+for i in range(cantidad):
+
+    numero = float(input("Introduce un número: "))
+
+    if numero > 0:
+        mayores = mayores + 1
+
+    elif numero < 0:
+        menores = menores + 1
+
+    else:
+        iguales = iguales + 1
+
+print("Mayores que 0:", mayores)
+print("Menores que 0:", menores)
+print("Iguales a 0:", iguales)`,
+                nota: "Se utilizan tres variables independientes de tipo contador inicializadas en 0 antes del bucle. La estructura encadenada if / elif / else garantiza que cada número se clasifique en una única categoría."
+            },
+            {
+                num: 5,
+                titulo: "Detector de vocales y no vocales",
+                tipo: "while",
+                etiqueta: "Bucle while · Centinela espacio",
+                enunciado: "Algoritmo que pida caracteres e imprima 'VOCAL' si son vocales y 'NO VOCAL' en caso contrario. Termina cuando se introduce un espacio.",
+                codigo: `caracter = input("Introduce un carácter (espacio para terminar): ")
+
+while caracter != " ":
+
+    if caracter.lower() in "aeiouáéíóúü" and len(caracter) == 1:
+        print("VOCAL")
+    else:
+        print("NO VOCAL")
+
+    caracter = input("Introduce otro carácter: ")
+
+print("Programa terminado.")`,
+                nota: "El método .lower() convierte cualquier entrada a minúscula para simplificar la comparación, mientras que len(caracter) == 1 evita que una cadena larga como 'ae' se evalúe por error como una vocal individual."
+            },
+            {
+                num: 6,
+                titulo: "Números pares en un rango",
+                tipo: "for",
+                etiqueta: "Bucle for · Intercambio de variables",
+                enunciado: "Escribir un programa que imprima todos los números pares entre dos números que se le pidan al usuario.",
+                codigo: `numero1 = int(input("Introduce el primer número: "))
+numero2 = int(input("Introduce el segundo número: "))
+
+if numero1 > numero2:
+    auxiliar = numero1
+    numero1 = numero2
+    numero2 = auxiliar
+
+for i in range(numero1, numero2 + 1):
+
+    if i % 2 == 0:
+        print(i)`,
+                nota: "Si el usuario introduce primero el número mayor, range() no generaría ningún valor. El intercambio mediante una variable auxiliar garantiza que el recorrido funcione siempre de menor a mayor."
+            },
+            {
+                num: 7,
+                titulo: "Tabla de multiplicar",
+                tipo: "for",
+                etiqueta: "Bucle for · Recorrido fijo",
+                enunciado: "Realizar un algoritmo que muestre la tabla de multiplicar de un número introducido por teclado.",
+                codigo: `numero = int(input("Introduce un número: "))
+
+for i in range(1, 11):
+
+    resultado = numero * i
+
+    print(numero, "x", i, "=", resultado)`,
+                nota: "En Python, el límite superior de range(inicio, fin) es exclusivo; por eso debe escribirse range(1, 11) para que la variable de control i tome valores desde 1 hasta 10 inclusive."
+            },
+            {
+                num: 8,
+                titulo: "Análisis de números en un intervalo",
+                tipo: "while",
+                etiqueta: "Bucle while · Validación + Centinela",
+                enunciado: "Pedir los límites inferior y superior de un intervalo. Introducir números hasta introducir un 0. Calcular la suma dentro del intervalo abierto, cuántos están fuera y si se introdujo algún límite.",
+                codigo: `inferior = float(input("Introduce el límite inferior: "))
+superior = float(input("Introduce el límite superior: "))
+
+while inferior >= superior:
+    print("El límite inferior debe ser menor que el superior.")
+    inferior = float(input("Introduce el límite inferior: "))
+    superior = float(input("Introduce el límite superior: "))
+
+suma = 0
+fuera = 0
+limites = False
+
+numero = float(input("Introduce un número (0 para terminar): "))
+
+while numero != 0:
+
+    if numero > inferior and numero < superior:
+        suma = suma + numero
+
+    elif numero < inferior or numero > superior:
+        fuera = fuera + 1
+
+    else:
+        limites = True
+
+    numero = float(input("Introduce otro número (0 para terminar): "))
+
+print("La suma dentro del intervalo es:", suma)
+print("Números fuera del intervalo:", fuera)
+
+if limites:
+    print("Se ha introducido algún número igual a los límites.")
+else:
+    print("No se ha introducido ningún número igual a los límites.")`,
+                nota: "Los resultados finales deben imprimirse siempre fuera del bucle while (sin indentación). En un intervalo abierto (a, b), los extremos no pertenecen al interior, por lo que los valores iguales a los límites activan la bandera limites = True."
+            },
+            {
+                num: 9,
+                titulo: "Potencia mediante multiplicaciones sucesivas",
+                tipo: "for",
+                etiqueta: "Bucle for · Sin operador **",
+                enunciado: "Dados dos números, uno real (base) y un entero positivo (exponente), calcular la potencia sin utilizar el operador de potencia.",
+                codigo: `base = float(input("Introduce la base: "))
+exponente = int(input("Introduce el exponente: "))
+
+while exponente < 0:
+    print("El exponente debe ser positivo.")
+    exponente = int(input("Introduce el exponente: "))
+
+resultado = 1
+
+for i in range(exponente):
+    resultado = resultado * base
+
+print("El resultado de la potencia es:", resultado)`,
+                nota: "Al inicializar resultado = 1, si el usuario introduce exponente = 0, el bucle for no ejecuta ninguna iteración y devuelve automáticamente 1, cumpliendo la propiedad matemática a⁰ = 1."
+            },
+            {
+                num: 10,
+                titulo: "Tablas de multiplicar del 1 al 5",
+                tipo: "anidados",
+                etiqueta: "Bucles anidados · for dentro de for",
+                enunciado: "Algoritmo que muestre la tabla de multiplicar de los números 1, 2, 3, 4 y 5.",
+                codigo: `for numero in range(1, 6):
+
+    print("Tabla del", numero)
+
+    for i in range(1, 11):
+
+        resultado = numero * i
+
+        print(numero, "x", i, "=", resultado)
+
+    print("----------------")`,
+                nota: "Ejemplo clásico de bucles anidados: por cada iteración del bucle externo (tabla del 1 al 5), el bucle interno realiza sus 10 vueltas completas antes de pasar a la siguiente tabla."
+            },
+            {
+                num: 11,
+                titulo: "Comprobación de número primo",
+                tipo: "while",
+                etiqueta: "Bucle while · Optimización √n",
+                enunciado: "Escribe un programa que diga si un número introducido por teclado es o no primo (probando divisores hasta la raíz cuadrada).",
+                codigo: `numero = int(input("Introduce un número: "))
+
+primo = True
+
+if numero <= 1:
+    primo = False
+
+else:
+
+    divisor = 2
+
+    while divisor * divisor <= numero and primo == True:
+
+        if numero % divisor == 0:
+            primo = False
+
+        divisor = divisor + 1
+
+if primo == True:
+    print("El número es primo.")
+else:
+    print("El número no es primo.")`,
+                nota: "La condición divisor * divisor <= numero equivale a probar solo hasta √n sin importar librerías externas. Además, incluir and primo == True detiene la búsqueda en cuanto aparece el primer divisor exacto."
+            },
+            {
+                num: 12,
+                titulo: "Ahorro mensual y acumulado anual",
+                tipo: "for",
+                etiqueta: "Bucle for · Acumulador progresivo",
+                enunciado: "Determinar cuánto ahorrará una persona en un año si al final de cada mes deposita cantidades variables de dinero, mostrando cuánto lleva ahorrado cada mes.",
+                codigo: `ahorro_total = 0
+
+for mes in range(1, 13):
+
+    cantidad = float(input("Introduce el dinero ahorrado en el mes " + str(mes) + ": "))
+
+    ahorro_total = ahorro_total + cantidad
+
+    print("Ahorro acumulado:", ahorro_total, "euros")
+
+print("El ahorro total del año es:", ahorro_total, "euros")`,
+                nota: "Al colocar el print del ahorro acumulado dentro del bucle for, se muestra el estado parcial en cada uno de los 12 meses, mientras que el print exterior ofrece el resumen definitivo al cerrar el año."
+            },
+            {
+                num: 13,
+                titulo: "Horas semanales y sueldo (6 días)",
+                tipo: "for",
+                etiqueta: "Bucle for · Acumulación diaria",
+                enunciado: "Una empresa tiene el registro de las horas que trabaja diariamente un empleado durante seis días. Determinar el total de horas y el sueldo que recibirá.",
+                codigo: `total_horas = 0
+
+precio_hora = float(input("Introduce el sueldo por hora: "))
+
+for dia in range(1, 7):
+
+    horas = float(input("Introduce las horas trabajadas el día " + str(dia) + ": "))
+
+    total_horas = total_horas + horas
+
+sueldo = total_horas * precio_hora
+
+print("Total de horas trabajadas:", total_horas)
+print("Sueldo semanal:", sueldo, "euros")`,
+                nota: "Es más eficiente acumular primero todas las horas de la semana dentro del bucle y realizar una única multiplicación al final (total_horas * precio_hora) que multiplicar en cada iteración diaria."
+            },
+            {
+                num: 14,
+                titulo: "Encuentro en carretera (km 70 y km 150)",
+                tipo: "for",
+                etiqueta: "Cálculo directo · Punto medio",
+                enunciado: "Una persona se encuentra en el kilómetro 70 y otra en el kilómetro 150. Los coches tienen sentido opuesto y la misma velocidad. Determinar en qué kilómetro se encontrarán.",
+                codigo: `kilometro1 = 70
+kilometro2 = 150
+
+distancia = kilometro2 - kilometro1
+
+punto_encuentro = kilometro1 + distancia / 2
+
+print("Los coches se encontrarán en el kilómetro:", punto_encuentro)`,
+                nota: "Al circular ambos vehículos a idéntica velocidad constante en sentidos opuestos, se cruzan exactamente en el punto medio (km 110). Si se resolvieran velocidades distintas, se usaría un bucle while kilometro1 < kilometro2."
+            },
+            {
+                num: 15,
+                titulo: "Pago a plazos exponencial (20 meses)",
+                tipo: "for",
+                etiqueta: "Bucle for · Progresión geométrica",
+                enunciado: "Una persona adquiere un producto para pagarlo en 20 meses. El primer mes paga 10 €, el segundo 20 €, el tercero 40 € y así sucesivamente. Calcular cada pago y el total.",
+                codigo: `pago = 10
+total = 0
+
+for mes in range(1, 21):
+
+    print("Mes", mes, ":", pago, "euros")
+
+    total = total + pago
+
+    pago = pago * 2
+
+print("Total pagado después de 20 meses:", total, "euros")`,
+                nota: "El orden dentro del bucle es fundamental: primero se muestra y suma el pago del mes actual, y después se duplica (pago = pago * 2) para el mes siguiente. Si se duplicara antes, el primer mes cobraría 20 € en lugar de 10 €."
+            },
+            {
+                num: 16,
+                titulo: "Sueldo semanal de N trabajadores",
+                tipo: "for",
+                etiqueta: "Bucle for · Doble contabilidad",
+                enunciado: "Una empresa paga a sus empleados según las horas trabajadas en la semana. Determinar el sueldo semanal de N trabajadores y cuánto pagó la empresa en total.",
+                codigo: `trabajadores = int(input("Introduce el número de trabajadores: "))
+precio_hora = float(input("Introduce el precio por hora: "))
+
+total_empresa = 0
+
+for i in range(1, trabajadores + 1):
+
+    horas = float(input("Introduce las horas trabajadas por el trabajador " + str(i) + ": "))
+
+    sueldo = horas * precio_hora
+
+    print("Sueldo del trabajador", i, ":", sueldo, "euros")
+
+    total_empresa = total_empresa + sueldo
+
+print("Total pagado por la empresa:", total_empresa, "euros")`,
+                nota: "La variable sueldo se sobrescribe en cada vuelta para mostrar la nómina individual de cada empleado, mientras que total_empresa actúa como acumulador global de toda la plantilla."
+            },
+            {
+                num: 17,
+                titulo: "Nómina de N trabajadores por días",
+                tipo: "anidados",
+                etiqueta: "Bucles anidados · Reinicio de acumulador",
+                enunciado: "Se registran los días trabajados y las horas de cada día. Calcular el sueldo semanal de N trabajadores y el total pagado por la empresa.",
+                codigo: `trabajadores = int(input("Introduce el número de trabajadores: "))
+precio_hora = float(input("Introduce el precio por hora: "))
+
+total_empresa = 0
+
+for i in range(1, trabajadores + 1):
+
+    dias = int(input("Introduce los días trabajados por el empleado " + str(i) + ": "))
+
+    total_horas = 0
+
+    for dia in range(1, dias + 1):
+
+        horas = float(input("Introduce las horas del día " + str(dia) + ": "))
+
+        total_horas = total_horas + horas
+
+    sueldo = total_horas * precio_hora
+
+    print("Horas trabajadas:", total_horas)
+    print("Sueldo semanal:", sueldo, "euros")
+
+    total_empresa = total_empresa + sueldo
+
+print("Total pagado por la empresa:", total_empresa, "euros")`,
+                nota: "¡Detalle crítico! La variable total_horas = 0 debe reiniciarse dentro del bucle externo (antes del bucle de días). Si se pusiera fuera, las horas del trabajador 1 se sumarían al trabajador 2."
+            },
+            {
+                num: 18,
+                titulo: "Cronómetro (horas, minutos y segundos)",
+                tipo: "while",
+                etiqueta: "Bucle while True · Módulo time",
+                enunciado: "Hacer un programa que muestre un cronómetro, indicando las horas, minutos y segundos.",
+                codigo: `import time
+
+horas = 0
+minutos = 0
+segundos = 0
+
+while True:
+
+    print(horas, ":", minutos, ":", segundos)
+
+    time.sleep(1)
+
+    segundos = segundos + 1
+
+    if segundos == 60:
+        segundos = 0
+        minutos = minutos + 1
+
+    if minutos == 60:
+        minutos = 0
+        horas = horas + 1`,
+                nota: "time.sleep(1) pausa la ejecución exactamente 1 segundo en cada iteración. Cuando los segundos o minutos alcanzan 60, se ponen a 0 e incrementan la unidad superior en cascada."
+            },
+            {
+                num: 19,
+                titulo: "Menú interactivo con opción Salir",
+                tipo: "while",
+                etiqueta: "Bucle while · Menú de opciones",
+                enunciado: "Realizar un ejemplo de menú donde podamos escoger distintas opciones hasta seleccionar la opción de Salir.",
+                codigo: `opcion = 0
+
+while opcion != 4:
+
+    print("----- MENÚ -----")
+    print("1. Sumar dos números")
+    print("2. Restar dos números")
+    print("3. Multiplicar dos números")
+    print("4. Salir")
+
+    opcion = int(input("Selecciona una opción: "))
+
+    if opcion == 1:
+
+        numero1 = float(input("Introduce el primer número: "))
+        numero2 = float(input("Introduce el segundo número: "))
+
+        resultado = numero1 + numero2
+
+        print("Resultado:", resultado)
+
+    elif opcion == 2:
+
+        numero1 = float(input("Introduce el primer número: "))
+        numero2 = float(input("Introduce el segundo número: "))
+
+        resultado = numero1 - numero2
+
+        print("Resultado:", resultado)
+
+    elif opcion == 3:
+
+        numero1 = float(input("Introduce el primer número: "))
+        numero2 = float(input("Introduce el segundo número: "))
+
+        resultado = numero1 * numero2
+
+        print("Resultado:", resultado)
+
+    elif opcion == 4:
+
+        print("Has seleccionado salir.")
+
+    else:
+
+        print("Opción incorrecta.")
+
+print("Programa terminado.")`,
+                nota: "Inicializar opcion = 0 antes del while permite entrar al menú la primera vez sin duplicar el código de lectura. El bloque else final captura cualquier opción fuera del rango 1–4."
+            },
+            {
+                num: 20,
+                titulo: "Los N primeros números primos",
+                tipo: "anidados",
+                etiqueta: "Bucles anidados · while dentro de while",
+                enunciado: "Mostrar en pantalla los N primeros números primos. Se pide por teclado la cantidad de números primos que queremos mostrar.",
+                codigo: `cantidad = int(input("¿Cuántos números primos quieres mostrar?: "))
+
+numero = 2
+contador = 0
+
+while contador < cantidad:
+
+    primo = True
+    divisor = 2
+
+    while divisor * divisor <= numero and primo == True:
+
+        if numero % divisor == 0:
+            primo = False
+
+        divisor = divisor + 1
+
+    if primo == True:
+
+        print(numero)
+
+        contador = contador + 1
+
+    numero = numero + 1`,
+                nota: "Diferencia clave entre variables: contador solo aumenta cuando se encuentra un número primo válido (hasta alcanzar cantidad), mientras que numero avanza de uno en uno en cada vuelta para evaluar el siguiente candidato."
+            }
+        ];
+
+        let currentFilter = 'all';
+        let completedSet = new Set(JSON.parse(localStorage.getItem('paloma_rep_completed') || '[]'));
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
+        function highlightPython(code) {
+            let escaped = escapeHtml(code);
+            // Strings
+            escaped = escaped.replace(/(".*?")/g, '<span class="str">$1</span>');
+            // Keywords
+            const keywords = /(import|while|for|in|if|elif|else|and|or|not|True|False|break)/g;
+            escaped = escaped.replace(keywords, '<span class="kw">$1</span>');
+            // Built-in functions
+            const builtins = /(print|input|int|float|str|range|len)(?=\()/g;
+            escaped = escaped.replace(builtins, '<span class="fn">$1</span>');
+            return escaped;
+        }
+
+        function renderApp() {
+            const container = document.getElementById('exercisesContainer');
+            const navList = document.getElementById('navList');
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+            container.innerHTML = '';
+            navList.innerHTML = '';
+
+            ejercicios.forEach(ej => {
+                // Sidebar item
+                const li = document.createElement('li');
+                li.innerHTML = `<a href="#ej-${ej.num}" class="nav-link" onclick="closeSidebarMobile()">
+                    <span class="nav-num">${ej.num}</span>
+                    <span>${ej.titulo}</span>
+                </a>`;
+                navList.appendChild(li);
+
+                // Filter check
+                const matchesFilter = currentFilter === 'all' || ej.tipo === currentFilter;
+                const matchesSearch =
+                    ej.titulo.toLowerCase().includes(searchTerm) ||
+                    ej.enunciado.toLowerCase().includes(searchTerm) ||
+                    ej.codigo.toLowerCase().includes(searchTerm) ||
+                    ej.nota.toLowerCase().includes(searchTerm) ||
+                    String(ej.num) === searchTerm.trim();
+
+                if (!matchesFilter || !matchesSearch) return;
+
+                const isDone = completedSet.has(ej.num);
+                const card = document.createElement('article');
+                card.className = `exercise-card ${isDone ? 'completed' : ''}`;
+                card.id = `ej-${ej.num}`;
+
+                card.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <span class="ex-badge">Ejercicio ${ej.num}</span>
+                            <h2 style="font-size: 1.15rem; font-weight: 800;">${ej.titulo}</h2>
+                            <span class="ex-tag">${ej.etiqueta}</span>
+                        </div>
+                        <button class="check-btn" onclick="toggleCompleted(${ej.num})">
+                            ${isDone ? '✓ Repasado' : '○ Marcar repasado'}
+                        </button>
+                    </div>
+
+                    <div class="enunciado">
+                        <strong>Enunciado</strong>
+                        ${ej.enunciado}
+                    </div>
+
+                    <div class="code-window">
+                        <div class="code-header">
+                            <div class="window-dots">
+                                <span class="dot red"></span>
+                                <span class="dot yellow"></span>
+                                <span class="dot green"></span>
+                                <span class="file-label">ejercicio_${ej.num}.py</span>
+                            </div>
+                            <button class="copy-btn" onclick="copyCode(${ej.num}, this)">📋 Copiar código</button>
+                        </div>
+                        <pre><code>${highlightPython(ej.codigo)}</code></pre>
+                    </div>
+
+                    <div class="nota-box">
+                        <span class="nota-icon">💡</span>
+                        <div class="nota-content">
+                            <strong>Anotación importante:</strong> ${ej.nota}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            updateProgress();
+        }
+
+        function toggleCompleted(num) {
+            if (completedSet.has(num)) {
+                completedSet.delete(num);
+            } else {
+                completedSet.add(num);
+            }
+            localStorage.setItem('paloma_rep_completed', JSON.stringify([...completedSet]));
+            renderApp();
+        }
+
+        function updateProgress() {
+            const count = completedSet.size;
+            const pct = (count / ejercicios.length) * 100;
+            document.getElementById('progressText').textContent = `${count}/${ejercicios.length} repasados`;
+            document.getElementById('progressBar').style.width = `${pct}%`;
+        }
+
+        function setFilter(filter, btn) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-group .btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderApp();
+        }
+
+        function filterExercises() {
+            renderApp();
+        }
+
+        function copyCode(num, btn) {
+            const ej = ejercicios.find(e => e.num === num);
+            navigator.clipboard.writeText(ej.codigo).then(() => {
+                const original = btn.textContent;
+                btn.textContent = '✅ ¡Copiado!';
+                setTimeout(() => btn.textContent = original, 1600);
+            });
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            const isLight = document.body.classList.contains('light-mode');
+            document.getElementById('themeBtn').textContent = isLight ? '🌙 Modo Oscuro' : '☀️ Modo Claro';
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        function closeSidebarMobile() {
+            if (window.innerWidth <= 960) {
+                document.getElementById('sidebar').classList.remove('open');
+            }
+        }
+
+        renderApp();
+    </script>
+</body>
+</html>
